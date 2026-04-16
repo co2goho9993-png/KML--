@@ -1,0 +1,503 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-color: #0d1117;
+  --surface-color: rgba(18, 18, 20, 0.97);
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #f0f6fc;
+  --text-secondary: #9E9DA2;
+  --accent-color: #4EC3C6;
+  --accent-hover: #3AAFB2;
+  --accent-glow: rgba(78, 195, 198, 0.4);
+  --control-bg: #464449;
+  --danger-color: #E85B5B;
+  
+  --border-radius-lg: 12px;
+  --border-radius-md: 8px;
+  --border-radius-sm: 4px;
+
+  --z-map: 1;
+  --z-controls: 1000;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Map Container Layout */
+.app-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.map-container {
+  flex: 1;
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+/* Controls Panel */
+.controls-panel {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  width: 320px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: var(--z-controls);
+  
+  background: var(--surface-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--border-radius-lg);
+  padding: 16px 20px 24px;
+  
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.controls-panel.collapsed {
+  width: 320px;
+  max-height: 160px; /* Accommodate header + export button */
+  overflow: hidden;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+/* Scrollbar styling */
+.controls-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.controls-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.controls-panel::-webkit-scrollbar-thumb {
+  background: var(--control-bg);
+  border-radius: 10px;
+}
+
+/* UI Elements */
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-row img {
+  width: 48px;
+  height: auto;
+}
+.panel-title {
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+.header-toggle-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  transition: all 0.2s;
+}
+.header-toggle-btn:hover {
+  color: var(--accent-color);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.accent-picker {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+.color-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: transform 0.2s;
+}
+.color-swatch:hover {
+  transform: scale(1.2);
+}
+.color-swatch.active {
+  box-shadow: 0 0 10px var(--accent-color);
+  border-color: #fff;
+}
+
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* Uploader Dropzone */
+.dropzone {
+  border: 1px dashed var(--text-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.dropzone.active,
+.dropzone:hover {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+}
+
+/* Switch / Toggle */
+.toggle-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  padding: 0 10px;
+}
+.toggle-active-text {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+.toggle-switch {
+  position: relative;
+  width: 50px;
+  height: 14px;
+  background: var(--control-bg);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.toggle-handle {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 24px;
+  height: 18px;
+  border-radius: 10px;
+  background: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+.toggle-switch[data-active="true"] .toggle-handle {
+  left: 26px;
+  background: var(--accent-color);
+}
+
+/* Segmented Control (Pills) */
+.segmented-control {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.segment-pill {
+  flex: 1;
+  padding: 8px 4px;
+  background: var(--control-bg);
+  border-radius: 20px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.segment-pill.active {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+/* Checkboxes */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  user-select: none;
+}
+.custom-checkbox.active {
+  color: var(--accent-color);
+}
+.checkbox-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--control-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.custom-checkbox.active .checkbox-box {
+  background: var(--accent-color);
+}
+.checkbox-box.circle {
+  border-radius: 50%;
+}
+
+/* Rotation Dial Area */
+.rotation-area {
+  display: flex;
+}
+.rotation-dial {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-color);
+  position: relative;
+  cursor: pointer;
+}
+.rotation-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  height: 2px;
+  background: var(--accent-color);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.rotation-indicator::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+.rotation-label {
+  position: absolute;
+  right: -25px;
+  top: -5px;
+  font-size: 0.75rem;
+  color: var(--accent-color);
+  font-weight: 600;
+}
+.btn-reset {
+  background: none;
+  border: none;
+  color: var(--accent-color);
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0px;
+  padding: 0;
+  height: 24px;
+}
+
+/* Search Input */
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+.search-input {
+  flex: 1;
+  background: var(--control-bg);
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  outline: none;
+}
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+.search-btn {
+  background: transparent;
+  border: 1px solid var(--accent-color);
+  border-radius: var(--border-radius-md);
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--accent-color);
+  transition: all 0.2s;
+}
+.search-btn:hover {
+  background: var(--accent-glow);
+  color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+/* List Items */
+.layer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--control-bg);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+.layer-item button {
+  background: none;
+  border: none;
+  color: var(--danger-color);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* Buttons */
+.btn-primary {
+  background: var(--accent-color);
+  color: #111;
+  border: none;
+  border-radius: var(--border-radius-md);
+  padding: 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  transition: all 0.2s;
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--accent-glow);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--accent-color);
+  border-radius: var(--border-radius-md);
+  padding: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  transition: background 0.2s;
+}
+.btn-outline:hover {
+  background: var(--accent-glow);
+  border-color: var(--accent-color);
+  transform: translateY(-1px);
+}
+
+/* Leaflet Overrides */
+.leaflet-container {
+  background: var(--bg-color);
+  font-family: inherit;
+}
+.yandex-basemap-active .leaflet-container {
+  background: transparent !important;
+}
+.yandex-basemap-active .leaflet-tile-pane,
+.yandex-basemap-active .leaflet-overlay-pane,
+.yandex-basemap-active .leaflet-map-pane {
+  background: transparent !important;
+}
+.leaflet-grid-layer .leaflet-tile,
+.leaflet-grid-layer .leaflet-tile,
+.leaflet-tile {
+  border: none !important;
+  outline: none !important;
+  image-rendering: auto !important;
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--surface-border) !important;
+  border-radius: var(--border-radius-md) !important;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+.leaflet-control-zoom a {
+  background: var(--surface-color) !important;
+  color: var(--text-primary) !important;
+  border-bottom: 1px solid var(--surface-border) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.leaflet-control-attribution {
+  display: none !important;
+}
+
+/* Adaptive Sizing for Yandex V3 & Core Containers */
+.yandex-v3-container, .map-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 400vw;
+  height: 400vh;
+  margin: -200vh 0 0 -200vw;
+  z-index: 0;
+  transform-origin: 50% 50%;
+}
+
+.map-view-wrapper.export-active .map-container {
+  top: 0 !important;
+  left: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.map-view-wrapper.export-active .yandex-v3-container {
+  top: 0 !important;
+  left: 0 !important;
+  margin: 0 !important;
+  /* width and height are controlled by JS in export.js */
+}
